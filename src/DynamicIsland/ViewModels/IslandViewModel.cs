@@ -25,8 +25,10 @@ public sealed partial class IslandViewModel : ObservableObject
         ICursorEdgeService cursorEdge,
         TimeProvider timeProvider,
         IUiDispatcher ui,
-        IOptions<IslandOptions> options)
+        IOptions<IslandOptions> options,
+        MediaViewModel media)
     {
+        Media = media;
         _lifetime = lifetime;
         _cursorEdge = cursorEdge;
         _timeProvider = timeProvider;
@@ -36,6 +38,8 @@ public sealed partial class IslandViewModel : ObservableObject
         // The view model is an app-lifetime singleton, so it never unsubscribes.
         _cursorEdge.TriggerZoneChanged += OnTriggerZoneChanged;
     }
+
+    public MediaViewModel Media { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsExpanded))]

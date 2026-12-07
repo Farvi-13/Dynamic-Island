@@ -5,23 +5,35 @@
              xmlns:local="clr-namespace:DynamicIsland"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
-        <!-- Pill geometry (DIP): values come from IslandMetrics, the single source of truth. -->
-        <x:Static x:Key="Island.CollapsedWidth" Member="local:IslandMetrics.CollapsedWidth" />
-        <x:Static x:Key="Island.CollapsedHeight" Member="local:IslandMetrics.CollapsedHeight" />
-        <x:Static x:Key="Island.ExpandedWidth" Member="local:IslandMetrics.ExpandedWidth" />
-        <x:Static x:Key="Island.ExpandedHeight" Member="local:IslandMetrics.ExpandedHeight" />
-        <x:Static x:Key="Island.WindowWidth" Member="local:IslandMetrics.WindowWidth" />
-        <x:Static x:Key="Island.WindowHeight" Member="local:IslandMetrics.WindowHeight" />
-        <x:Static x:Key="Island.HiddenOffsetY" Member="local:IslandMetrics.HiddenOffsetY" />
-        <CornerRadius x:Key="Island.CornerRadius">18</CornerRadius>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
 
-        <SolidColorBrush x:Key="Island.Background" Color="#FF000000" />
+            <!-- Pill geometry (DIP): values come from IslandMetrics, the single source of truth. -->
+            <x:Static x:Key="Island.CollapsedWidth" Member="local:IslandMetrics.CollapsedWidth" />
+            <x:Static x:Key="Island.CollapsedHeight" Member="local:IslandMetrics.CollapsedHeight" />
+            <x:Static x:Key="Island.ExpandedWidth" Member="local:IslandMetrics.ExpandedWidth" />
+            <x:Static x:Key="Island.ExpandedHeight" Member="local:IslandMetrics.ExpandedHeight" />
+            <x:Static x:Key="Island.WindowWidth" Member="local:IslandMetrics.WindowWidth" />
+            <x:Static x:Key="Island.WindowHeight" Member="local:IslandMetrics.WindowHeight" />
+            <x:Static x:Key="Island.HiddenOffsetY" Member="local:IslandMetrics.HiddenOffsetY" />
+            <CornerRadius x:Key="Island.CornerRadius">18</CornerRadius>
 
-        <!-- Animation timings -->
-        <Duration x:Key="Island.ExpandDuration">0:0:0.35</Duration>
-        <Duration x:Key="Island.CollapseDuration">0:0:0.25</Duration>
-        <sys:TimeSpan x:Key="Island.CollapseDelay">0:0:0.15</sys:TimeSpan>
-        <Duration x:Key="Island.ShowDuration">0:0:0.2</Duration>
-        <Duration x:Key="Island.HideDuration">0:0:0.2</Duration>
+            <SolidColorBrush x:Key="Island.Background" Color="#FF000000" />
+
+            <!-- Animation timings -->
+            <Duration x:Key="Island.ExpandDuration">0:0:0.35</Duration>
+            <Duration x:Key="Island.CollapseDuration">0:0:0.25</Duration>
+            <sys:TimeSpan x:Key="Island.CollapseDelay">0:0:0.15</sys:TimeSpan>
+            <Duration x:Key="Island.ShowDuration">0:0:0.2</Duration>
+            <Duration x:Key="Island.HideDuration">0:0:0.2</Duration>
+
+            <!-- Content cross-fade: expanded content appears once the pill is mostly open and
+                 disappears at once; collapsed content returns near the end of the collapse. -->
+            <Duration x:Key="Island.ContentFadeDuration">0:0:0.15</Duration>
+            <sys:TimeSpan x:Key="Island.ExpandedContentDelay">0:0:0.15</sys:TimeSpan>
+            <sys:TimeSpan x:Key="Island.CollapsedContentDelay">0:0:0.3</sys:TimeSpan>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:DynamicIsland.ViewModels"
+        xmlns:media="clr-namespace:DynamicIsland.Views.Media"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:IslandViewModel}"
         Title="Dynamic Island"
@@ -35,6 +36,74 @@
         <Border.RenderTransform>
             <TranslateTransform Y="{StaticResource Island.HiddenOffsetY}" />
         </Border.RenderTransform>
+
+        <!-- Two content layers, cross-faded on IsExpanded. Opacity=0 still hit-tests in WPF,
+             so IsHitTestVisible follows the state too: the invisible layer never takes clicks. -->
+        <Grid ClipToBounds="True">
+            <Grid HorizontalAlignment="Center" VerticalAlignment="Top">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="IsHitTestVisible" Value="True" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                <Setter Property="IsHitTestVisible" Value="False" />
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0"
+                                                             Duration="{StaticResource Island.ContentFadeDuration}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1"
+                                                             BeginTime="{StaticResource Island.CollapsedContentDelay}"
+                                                             Duration="{StaticResource Island.ContentFadeDuration}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <media:CollapsedMediaView DataContext="{Binding Media}" />
+            </Grid>
+
+            <Grid HorizontalAlignment="Center" VerticalAlignment="Top">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="IsHitTestVisible" Value="False" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                <Setter Property="IsHitTestVisible" Value="True" />
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1"
+                                                             BeginTime="{StaticResource Island.ExpandedContentDelay}"
+                                                             Duration="{StaticResource Island.ContentFadeDuration}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0"
+                                                             Duration="{StaticResource Island.ContentFadeDuration}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <media:ExpandedMediaView DataContext="{Binding Media}" />
+            </Grid>
+        </Grid>
 
         <Border.ContextMenu>
             <ContextMenu Opened="ContextMenu_Opened" Closed="ContextMenu_Closed">

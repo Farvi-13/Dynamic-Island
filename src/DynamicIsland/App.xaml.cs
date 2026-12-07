@@ -34,6 +34,13 @@ public partial class App : Application
             builder.Services.AddSingleton<IAppLifetime, AppLifetime>();
             builder.Services.AddSingleton<IDisplayService, DisplayService>();
             builder.Services.AddSingleton<ICursorEdgeService, CursorEdgeService>();
+
+            // One instance serves both as IMediaService and as the hosted service.
+            builder.Services.AddSingleton<MediaService>();
+            builder.Services.AddSingleton<IMediaService>(sp => sp.GetRequiredService<MediaService>());
+            builder.Services.AddHostedService(sp => sp.GetRequiredService<MediaService>());
+
+            builder.Services.AddSingleton<MediaViewModel>();
             builder.Services.AddSingleton<IslandViewModel>();
             builder.Services.AddSingleton<IslandWindow>();
 
