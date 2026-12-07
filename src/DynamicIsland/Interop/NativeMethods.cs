@@ -22,6 +22,10 @@ internal static partial class NativeMethods
     // MonitorFromPoint flags
     public const uint MONITOR_DEFAULTTOPRIMARY = 0x00000001;
 
+    // GetDpiForMonitor
+    public const int MDT_EFFECTIVE_DPI = 0;
+    public const uint USER_DEFAULT_SCREEN_DPI = 96;
+
     [StructLayout(LayoutKind.Sequential)]
     public struct POINT(int x, int y)
     {
@@ -70,4 +74,12 @@ internal static partial class NativeMethods
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool GetMonitorInfoW(nint hMonitor, ref MONITORINFO lpmi);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool GetCursorPos(out POINT lpPoint);
+
+    /// <returns>HRESULT (0 = S_OK).</returns>
+    [LibraryImport("shcore.dll")]
+    public static partial int GetDpiForMonitor(nint hmonitor, int dpiType, out uint dpiX, out uint dpiY);
 }

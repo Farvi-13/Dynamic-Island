@@ -28,8 +28,12 @@ public partial class App : Application
         {
             var builder = Host.CreateApplicationBuilder(e.Args);
 
+            builder.Services.Configure<IslandOptions>(_ => { });
+            builder.Services.AddSingleton(TimeProvider.System);
+            builder.Services.AddSingleton<IUiDispatcher, WpfUiDispatcher>();
             builder.Services.AddSingleton<IAppLifetime, AppLifetime>();
             builder.Services.AddSingleton<IDisplayService, DisplayService>();
+            builder.Services.AddSingleton<ICursorEdgeService, CursorEdgeService>();
             builder.Services.AddSingleton<IslandViewModel>();
             builder.Services.AddSingleton<IslandWindow>();
 
@@ -39,6 +43,9 @@ public partial class App : Application
             await _host.StartAsync();
 
             _host.Services.GetRequiredService<IslandWindow>().Show();
+
+            // We are on the UI thread here, so the polling DispatcherTimer binds to it.
+            _host.Services.GetRequiredService<ICursorEdgeService>().Start();
 
             // Resumes when IAppLifetime.Shutdown() -> StopApplication() is called;
             // WaitForShutdownAsync stops all hosted services itself.

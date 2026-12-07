@@ -1,11 +1,42 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DynamicIsland.Services;
+using Microsoft.Extensions.Options;
 
 namespace DynamicIsland.ViewModels;
 
-public sealed partial class IslandViewModel(IAppLifetime lifetime) : ObservableObject
+public sealed partial class IslandViewModel : ObservableObject
 {
+    private readonly IAppLifetime _lifetime;
+    private readonly ICursorEdgeService _cursorEdge;
+    private readonly TimeProvider _timeProvider;
+    private readonly IUiDispatcher _ui;
+    private readonly IslandOptions _options;
+
+    // Pending delays. A generation counter guards against callbacks that were already
+    // queued on the dispatcher when the timer got cancelled.
+    private ITimer? _showTimer;
+    private ITimer? _hideTimer;
+    private int _showGeneration;
+    private int _hideGeneration;
+
+    public IslandViewModel(
+        IAppLifetime lifetime,
+        ICursorEdgeService cursorEdge,
+        TimeProvider timeProvider,
+        IUiDispatcher ui,
+        IOptions<IslandOptions> options)
+    {
+        _lifetime = lifetime;
+        _cursorEdge = cursorEdge;
+        _timeProvider = timeProvider;
+        _ui = ui;
+        _options = options.Value;
+
+        // The view model is an app-lifetime singleton, so it never unsubscribes.
+        _cursorEdge.TriggerZoneChanged += OnTriggerZoneChanged;
+    }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsExpanded))]
     public partial bool IsHovered { get; set; }
@@ -20,6 +51,104 @@ public sealed partial class IslandViewModel(IAppLifetime lifetime) : ObservableO
     /// </summary>
     public bool IsExpanded => IsHovered || IsMenuOpen;
 
+    /// <summary>
+    /// Whether the pill is visible: the cursor has been in the trigger zone for
+    /// <see cref="IslandOptions.ShowDelay"/>, or the island is expanded.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsShown { get; private set; }
+
     [RelayCommand]
-    private void Exit() => lifetime.Shutdown();
+    private void Exit() => _lifetime.Shutdown();
+
+    partial void OnIsHoveredChanged(bool value) => OnExpandReasonChanged(value);
+
+    partial void OnIsMenuOpenChanged(bool value) => OnExpandReasonChanged(value);
+
+    private void OnExpandReasonChanged(bool becameActive)
+    {
+        if (becameActive)
+        {
+            CancelHide();
+            IsShown = true;
+        }
+        else
+        {
+            EvaluateHide();
+        }
+    }
+
+    private void OnTriggerZoneChanged(object? sender, EventArgs e)
+    {
+        if (_cursorEdge.IsInTriggerZone)
+        {
+            CancelHide();
+            if (!IsShown && _showTimer is null)
+                StartShowTimer();
+        }
+        else
+        {
+            CancelShow();
+            EvaluateHide();
+        }
+    }
+
+    private bool ShouldHide => IsShown && !_cursorEdge.IsInTriggerZone && !IsExpanded;
+
+    private void EvaluateHide()
+    {
+        if (!ShouldHide)
+            CancelHide();
+        else if (_hideTimer is null)
+            StartHideTimer();
+    }
+
+    private void StartShowTimer()
+    {
+        int generation = ++_showGeneration;
+        // TimeProvider.System fires on the thread pool: hop to the UI thread before touching state.
+        _showTimer = _timeProvider.CreateTimer(
+            _ => _ui.Post(() => OnShowElapsed(generation)), null, _options.ShowDelay, Timeout.InfiniteTimeSpan);
+    }
+
+    private void OnShowElapsed(int generation)
+    {
+        if (generation != _showGeneration)
+            return;
+
+        CancelShow();
+        if (_cursorEdge.IsInTriggerZone)
+            IsShown = true;
+    }
+
+    private void StartHideTimer()
+    {
+        int generation = ++_hideGeneration;
+        _hideTimer = _timeProvider.CreateTimer(
+            _ => _ui.Post(() => OnHideElapsed(generation)), null, _options.HideDelay, Timeout.InfiniteTimeSpan);
+    }
+
+    private void OnHideElapsed(int generation)
+    {
+        if (generation != _hideGeneration)
+            return;
+
+        CancelHide();
+        if (ShouldHide)
+            IsShown = false;
+    }
+
+    private void CancelShow()
+    {
+        _showGeneration++;
+        _showTimer?.Dispose();
+        _showTimer = null;
+    }
+
+    private void CancelHide()
+    {
+        _hideGeneration++;
+        _hideTimer?.Dispose();
+        _hideTimer = null;
+    }
 }

@@ -2,16 +2,17 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             xmlns:local="clr-namespace:DynamicIsland"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
-        <!-- Pill geometry (DIP). The window is ExpandedWidth + 2*Margin by ExpandedHeight + Margin,
-             so the BackEase overshoot is never clipped by the window edge. -->
-        <sys:Double x:Key="Island.CollapsedWidth">160</sys:Double>
-        <sys:Double x:Key="Island.CollapsedHeight">36</sys:Double>
-        <sys:Double x:Key="Island.ExpandedWidth">420</sys:Double>
-        <sys:Double x:Key="Island.ExpandedHeight">180</sys:Double>
-        <sys:Double x:Key="Island.WindowWidth">452</sys:Double>
-        <sys:Double x:Key="Island.WindowHeight">196</sys:Double>
+        <!-- Pill geometry (DIP): values come from IslandMetrics, the single source of truth. -->
+        <x:Static x:Key="Island.CollapsedWidth" Member="local:IslandMetrics.CollapsedWidth" />
+        <x:Static x:Key="Island.CollapsedHeight" Member="local:IslandMetrics.CollapsedHeight" />
+        <x:Static x:Key="Island.ExpandedWidth" Member="local:IslandMetrics.ExpandedWidth" />
+        <x:Static x:Key="Island.ExpandedHeight" Member="local:IslandMetrics.ExpandedHeight" />
+        <x:Static x:Key="Island.WindowWidth" Member="local:IslandMetrics.WindowWidth" />
+        <x:Static x:Key="Island.WindowHeight" Member="local:IslandMetrics.WindowHeight" />
+        <x:Static x:Key="Island.HiddenOffsetY" Member="local:IslandMetrics.HiddenOffsetY" />
         <CornerRadius x:Key="Island.CornerRadius">18</CornerRadius>
 
         <SolidColorBrush x:Key="Island.Background" Color="#FF000000" />
@@ -20,5 +21,7 @@
         <Duration x:Key="Island.ExpandDuration">0:0:0.35</Duration>
         <Duration x:Key="Island.CollapseDuration">0:0:0.25</Duration>
         <sys:TimeSpan x:Key="Island.CollapseDelay">0:0:0.15</sys:TimeSpan>
+        <Duration x:Key="Island.ShowDuration">0:0:0.2</Duration>
+        <Duration x:Key="Island.HideDuration">0:0:0.2</Duration>
     </Application.Resources>
 </Application>

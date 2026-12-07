@@ -30,6 +30,12 @@
             MouseEnter="Pill_MouseEnter"
             MouseLeave="Pill_MouseLeave">
 
+        <!-- Starts hidden (shifted above the window's top edge, so it is clipped away and the
+             whole window is hit-test transparent). Hit testing respects RenderTransform. -->
+        <Border.RenderTransform>
+            <TranslateTransform Y="{StaticResource Island.HiddenOffsetY}" />
+        </Border.RenderTransform>
+
         <Border.ContextMenu>
             <ContextMenu Opened="ContextMenu_Opened" Closed="ContextMenu_Closed">
                 <MenuItem Header="Вийти" Command="{Binding ExitCommand}" />
@@ -78,6 +84,36 @@
                                                      Duration="{StaticResource Island.CollapseDuration}">
                                         <DoubleAnimation.EasingFunction>
                                             <CubicEase EasingMode="EaseOut" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </DataTrigger.ExitActions>
+                    </DataTrigger>
+
+                    <!-- Auto-hide: slide the pill in from above / back out. The window never moves. -->
+                    <DataTrigger Binding="{Binding IsShown}" Value="True">
+                        <DataTrigger.EnterActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                                     To="0"
+                                                     Duration="{StaticResource Island.ShowDuration}">
+                                        <DoubleAnimation.EasingFunction>
+                                            <CubicEase EasingMode="EaseOut" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </DataTrigger.EnterActions>
+                        <DataTrigger.ExitActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                                     To="{StaticResource Island.HiddenOffsetY}"
+                                                     Duration="{StaticResource Island.HideDuration}">
+                                        <DoubleAnimation.EasingFunction>
+                                            <CubicEase EasingMode="EaseIn" />
                                         </DoubleAnimation.EasingFunction>
                                     </DoubleAnimation>
                                 </Storyboard>
