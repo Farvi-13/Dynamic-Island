@@ -1,0 +1,24 @@
+﻿<Application x:Class="DynamicIsland.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <!-- Pill geometry (DIP). The window is ExpandedWidth + 2*Margin by ExpandedHeight + Margin,
+             so the BackEase overshoot is never clipped by the window edge. -->
+        <sys:Double x:Key="Island.CollapsedWidth">160</sys:Double>
+        <sys:Double x:Key="Island.CollapsedHeight">36</sys:Double>
+        <sys:Double x:Key="Island.ExpandedWidth">420</sys:Double>
+        <sys:Double x:Key="Island.ExpandedHeight">180</sys:Double>
+        <sys:Double x:Key="Island.WindowWidth">452</sys:Double>
+        <sys:Double x:Key="Island.WindowHeight">196</sys:Double>
+        <CornerRadius x:Key="Island.CornerRadius">18</CornerRadius>
+
+        <SolidColorBrush x:Key="Island.Background" Color="#FF000000" />
+
+        <!-- Animation timings -->
+        <Duration x:Key="Island.ExpandDuration">0:0:0.35</Duration>
+        <Duration x:Key="Island.CollapseDuration">0:0:0.25</Duration>
+        <sys:TimeSpan x:Key="Island.CollapseDelay">0:0:0.15</sys:TimeSpan>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,91 @@
+<Window x:Class="DynamicIsland.Views.IslandWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:DynamicIsland.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:IslandViewModel}"
+        Title="Dynamic Island"
+        Width="{StaticResource Island.WindowWidth}"
+        Height="{StaticResource Island.WindowHeight}"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Focusable="False">
+
+    <!-- Window size is fixed (expanded size + margin); only the inner Border animates.
+         Pixels with alpha 0 are hit-test transparent, so the empty area passes mouse input through. -->
+    <Border x:Name="Pill"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Top"
+            Width="{StaticResource Island.CollapsedWidth}"
+            Height="{StaticResource Island.CollapsedHeight}"
+            CornerRadius="{StaticResource Island.CornerRadius}"
+            Background="{StaticResource Island.Background}"
+            MouseEnter="Pill_MouseEnter"
+            MouseLeave="Pill_MouseLeave">
+
+        <Border.ContextMenu>
+            <ContextMenu Opened="ContextMenu_Opened" Closed="ContextMenu_Closed">
+                <MenuItem Header="Вийти" Command="{Binding ExitCommand}" />
+            </ContextMenu>
+        </Border.ContextMenu>
+
+        <Border.Style>
+            <Style TargetType="Border">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                        <DataTrigger.EnterActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <!-- No From: animation starts from the current value, so reversing mid-way is smooth. -->
+                                    <DoubleAnimation Storyboard.TargetProperty="Width"
+                                                     To="{StaticResource Island.ExpandedWidth}"
+                                                     Duration="{StaticResource Island.ExpandDuration}">
+                                        <DoubleAnimation.EasingFunction>
+                                            <BackEase EasingMode="EaseOut" Amplitude="0.3" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                    <DoubleAnimation Storyboard.TargetProperty="Height"
+                                                     To="{StaticResource Island.ExpandedHeight}"
+                                                     Duration="{StaticResource Island.ExpandDuration}">
+                                        <DoubleAnimation.EasingFunction>
+                                            <BackEase EasingMode="EaseOut" Amplitude="0.3" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </DataTrigger.EnterActions>
+                        <DataTrigger.ExitActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="Width"
+                                                     To="{StaticResource Island.CollapsedWidth}"
+                                                     BeginTime="{StaticResource Island.CollapseDelay}"
+                                                     Duration="{StaticResource Island.CollapseDuration}">
+                                        <DoubleAnimation.EasingFunction>
+                                            <CubicEase EasingMode="EaseOut" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                    <DoubleAnimation Storyboard.TargetProperty="Height"
+                                                     To="{StaticResource Island.CollapsedHeight}"
+                                                     BeginTime="{StaticResource Island.CollapseDelay}"
+                                                     Duration="{StaticResource Island.CollapseDuration}">
+                                        <DoubleAnimation.EasingFunction>
+                                            <CubicEase EasingMode="EaseOut" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </DataTrigger.ExitActions>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+    </Border>
+</Window>
