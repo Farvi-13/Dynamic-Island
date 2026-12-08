@@ -1,0 +1,53 @@
+<UserControl x:Class="DynamicIsland.Views.Volume.VolumeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:DynamicIsland.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:VolumeViewModel}"
+             Width="{StaticResource Island.VolumeColumnWidth}"
+             Height="{StaticResource Island.ExpandedHeight}">
+    <!-- Hidden (and not hit-testable) when there is no output device. -->
+    <Grid Margin="0,18,12,14"
+          Visibility="{Binding HasDevice, Converter={StaticResource BoolToVisibility}}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Slider Grid.Row="0"
+                Style="{StaticResource VolumeSlider}"
+                HorizontalAlignment="Center"
+                Value="{Binding Level, Mode=TwoWay}" />
+
+        <Button Grid.Row="1"
+                Margin="0,6,0,0"
+                Width="36"
+                Height="36"
+                FontSize="16"
+                Command="{Binding ToggleMuteCommand}">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
+                    <Setter Property="Content" Value="&#xE995;" />
+                    <Setter Property="ToolTip" Value="Вимкнути звук" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IconState}" Value="{x:Static vm:VolumeIconState.Muted}">
+                            <Setter Property="Content" Value="&#xE74F;" />
+                            <Setter Property="ToolTip" Value="Увімкнути звук" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IconState}" Value="{x:Static vm:VolumeIconState.Off}">
+                            <Setter Property="Content" Value="&#xE992;" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IconState}" Value="{x:Static vm:VolumeIconState.Low}">
+                            <Setter Property="Content" Value="&#xE993;" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IconState}" Value="{x:Static vm:VolumeIconState.Medium}">
+                            <Setter Property="Content" Value="&#xE994;" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
+    </Grid>
+</UserControl>

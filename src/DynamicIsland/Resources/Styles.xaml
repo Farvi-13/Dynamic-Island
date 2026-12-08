@@ -6,6 +6,7 @@
     <SolidColorBrush x:Key="Island.CoverPlaceholder" Color="#FF2A2A2A" />
     <SolidColorBrush x:Key="Island.ButtonHover" Color="#26FFFFFF" />
     <SolidColorBrush x:Key="Island.ButtonPressed" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="Island.SliderRail" Color="#40FFFFFF" />
 
     <!-- Segoe Fluent Icons on Windows 11, Segoe MDL2 Assets as fallback on Windows 10. -->
     <FontFamily x:Key="Island.IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
@@ -40,6 +41,63 @@
                             <Setter Property="Opacity" Value="0.4" />
                         </Trigger>
                     </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Slider rail segment: a thin rounded bar inside a wider transparent hit area. -->
+    <Style x:Key="VolumeSliderRail" TargetType="RepeatButton">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Grid Background="Transparent">
+                        <Border Width="6" CornerRadius="3" Background="{TemplateBinding Background}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Vertical volume slider (0 at the bottom). Never takes keyboard focus. -->
+    <Style x:Key="VolumeSlider" TargetType="Slider">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Orientation" Value="Vertical" />
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="1" />
+        <Setter Property="SmallChange" Value="0.02" />
+        <Setter Property="LargeChange" Value="0.1" />
+        <Setter Property="IsMoveToPointEnabled" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <!-- Track binds Minimum/Maximum/Value/Orientation to the templated Slider by itself. -->
+                    <Track x:Name="PART_Track">
+                        <Track.DecreaseRepeatButton>
+                            <RepeatButton Style="{StaticResource VolumeSliderRail}"
+                                          Background="{StaticResource Island.Foreground}"
+                                          Command="Slider.DecreaseLarge" />
+                        </Track.DecreaseRepeatButton>
+                        <Track.IncreaseRepeatButton>
+                            <RepeatButton Style="{StaticResource VolumeSliderRail}"
+                                          Background="{StaticResource Island.SliderRail}"
+                                          Command="Slider.IncreaseLarge" />
+                        </Track.IncreaseRepeatButton>
+                        <Track.Thumb>
+                            <Thumb Focusable="False" Width="14" Height="14">
+                                <Thumb.Template>
+                                    <ControlTemplate TargetType="Thumb">
+                                        <Ellipse Fill="{StaticResource Island.Foreground}" />
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                        </Track.Thumb>
+                    </Track>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

@@ -15,6 +15,8 @@
             <x:Static x:Key="Island.CollapsedHeight" Member="local:IslandMetrics.CollapsedHeight" />
             <x:Static x:Key="Island.ExpandedWidth" Member="local:IslandMetrics.ExpandedWidth" />
             <x:Static x:Key="Island.ExpandedHeight" Member="local:IslandMetrics.ExpandedHeight" />
+            <x:Static x:Key="Island.VolumeColumnWidth" Member="local:IslandMetrics.VolumeColumnWidth" />
+            <x:Static x:Key="Island.ExpandedMediaWidth" Member="local:IslandMetrics.ExpandedMediaWidth" />
             <x:Static x:Key="Island.WindowWidth" Member="local:IslandMetrics.WindowWidth" />
             <x:Static x:Key="Island.WindowHeight" Member="local:IslandMetrics.WindowHeight" />
             <x:Static x:Key="Island.HiddenOffsetY" Member="local:IslandMetrics.HiddenOffsetY" />

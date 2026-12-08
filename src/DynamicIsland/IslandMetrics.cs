@@ -11,6 +11,12 @@ public static class IslandMetrics
     public const double ExpandedWidth = 420;
     public const double ExpandedHeight = 180;
 
+    /// <summary>Volume column at the right edge of the expanded pill.</summary>
+    public const double VolumeColumnWidth = 48;
+
+    /// <summary>Expanded "now playing" content: the pill width minus the volume column.</summary>
+    public const double ExpandedMediaWidth = ExpandedWidth - VolumeColumnWidth;
+
     /// <summary>Extra room around the expanded pill so the BackEase overshoot is never clipped.</summary>
     public const double OvershootMargin = 16;
 

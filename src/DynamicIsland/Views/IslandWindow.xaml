@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:DynamicIsland.ViewModels"
         xmlns:media="clr-namespace:DynamicIsland.Views.Media"
+        xmlns:volume="clr-namespace:DynamicIsland.Views.Volume"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:IslandViewModel}"
         Title="Dynamic Island"
@@ -101,7 +102,10 @@
                         </Style.Triggers>
                     </Style>
                 </Grid.Style>
-                <media:ExpandedMediaView DataContext="{Binding Media}" />
+                <StackPanel Orientation="Horizontal">
+                    <media:ExpandedMediaView DataContext="{Binding Media}" />
+                    <volume:VolumeView DataContext="{Binding Volume}" />
+                </StackPanel>
             </Grid>
         </Grid>
 

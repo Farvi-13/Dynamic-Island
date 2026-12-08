@@ -17,7 +17,7 @@ dotnet run --project src/DynamicIsland         # run
 
 - The app has no taskbar button and starts hidden (the pill appears only when the cursor hits the top edge above it). Exit via right-click on the pill → «Вийти», or `Stop-Process`.
 - A running instance locks the output binaries: stop it before rebuilding.
-- There is no test project yet. The view models are designed for unit tests (`IAppLifetime`, `IUiDispatcher`, `ICursorEdgeService`, `IMediaService` are interfaces; time goes through `TimeProvider`, intended for `FakeTimeProvider`).
+- There is no test project yet. The view models are designed for unit tests (`IAppLifetime`, `IUiDispatcher`, `ICursorEdgeService`, `IMediaService`, `IVolumeService` are interfaces; time goes through `TimeProvider`, intended for `FakeTimeProvider`).
 
 ## Architecture
 
@@ -45,6 +45,15 @@ Delays use `TimeProvider.CreateTimer`, and the callbacks hop to the UI thread vi
 - **Event threading:** `MediaChanged` fires on WinRT background threads while the lock is held. Handlers must only queue work.
 - **Thumbnail contract:** the same `byte[]` reference means the same picture. The service reuses the previous array when the bytes are identical, so `MediaViewModel` skips re-decoding by reference.
 - **UI side:** `MediaViewModel` (exposed as `IslandViewModel.Media`) applies updates on the UI thread and builds a frozen `BitmapImage` (`DecodePixelWidth=160`).
-- **Content layers:** `CollapsedMediaView` / `ExpandedMediaView` are cross-faded on `IsExpanded`. `IsHitTestVisible` is toggled with the state, because `Opacity=0` still hit-tests in WPF. The expanded view has a fixed 420×180 size so text doesn't re-wrap while the pill animates.
+- **Content layers:** `CollapsedMediaView` / `ExpandedMediaView` are cross-faded on `IsExpanded`. `IsHitTestVisible` is toggled with the state, because `Opacity=0` still hit-tests in WPF. The expanded view has a fixed size (`ExpandedMediaWidth`×`ExpandedHeight`, 372×180) so text doesn't re-wrap while the pill animates.
+
+**Volume (`VolumeService` → `VolumeViewModel`)**:
+- `VolumeService` uses Core Audio via the `NAudio.Wasapi` package for the default render device (`Role.Multimedia`). It has no WPF dependency and publishes `VolumeInfo?` (`null` = no output device, and the column is hidden). It follows the same single-`Lock _gate` rule as `MediaService`.
+- **COM apartment:** COM objects are created inside `Task.Run` (MTA), never on the STA UI thread.
+- **No COM release under the lock:** never `Dispose`, `Unregister…` or `-=` while holding `_gate`. Swap the references under the lock and release them outside it.
+- **Default device switch:** `IMMNotificationClient.OnDefaultDeviceChanged` only queues `AttachDefaultDevice` on the pool, because Core Audio forbids calling the enumerator inside the callback. Attaches are versioned by `_deviceVersion`, and notifications from a replaced device carry an old version and are dropped.
+- **Own changes are not echoed:** `AudioEndpointVolume.NotificationGuid = EventContext`, and notifications with that context are ignored. `SetLevel` / `SetMuted` update `Current` silently, and `VolumeViewModel` updates its own state optimistically.
+- **UI side:** in the VM, `_applying` stops service-originated updates from being sent back to the service. Moving the slider unmutes, as in the Windows flyout.
+- **Layout:** `VolumeView` sits in the expanded layer next to `ExpandedMediaView`. Its width is `IslandMetrics.VolumeColumnWidth`, and `ExpandedMediaWidth` is what remains for media. Volume changes never show or expand the island.
 
 **Threading rule**: events from background threads reach view models only through `IUiDispatcher.Post` (`WpfUiDispatcher` → `Dispatcher.BeginInvoke`).

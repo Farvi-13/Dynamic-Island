@@ -26,9 +26,11 @@ public sealed partial class IslandViewModel : ObservableObject
         TimeProvider timeProvider,
         IUiDispatcher ui,
         IOptions<IslandOptions> options,
-        MediaViewModel media)
+        MediaViewModel media,
+        VolumeViewModel volume)
     {
         Media = media;
+        Volume = volume; // volume changes never show or expand the island by themselves
         _lifetime = lifetime;
         _cursorEdge = cursorEdge;
         _timeProvider = timeProvider;
@@ -40,6 +42,8 @@ public sealed partial class IslandViewModel : ObservableObject
     }
 
     public MediaViewModel Media { get; }
+
+    public VolumeViewModel Volume { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsExpanded))]

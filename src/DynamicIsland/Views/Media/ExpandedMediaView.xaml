@@ -6,14 +6,15 @@
              xmlns:vm="clr-namespace:DynamicIsland.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:MediaViewModel}"
-             Width="{StaticResource Island.ExpandedWidth}"
+             Width="{StaticResource Island.ExpandedMediaWidth}"
              Height="{StaticResource Island.ExpandedHeight}">
-    <!-- Fixed size (does not follow the animating Border), so text does not re-wrap every frame. -->
+    <!-- Fixed size (does not follow the animating Border), so text does not re-wrap every frame.
+         The width leaves room for the volume column on the right. -->
 
     <!-- Empty state (no media): nothing is shown, the pill stays plain black. -->
     <Grid>
         <!-- Now playing -->
-        <Grid Margin="20,18,20,14"
+        <Grid Margin="20,18,8,14"
               Visibility="{Binding HasMedia, Converter={StaticResource BoolToVisibility}}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" />

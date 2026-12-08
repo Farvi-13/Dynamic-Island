@@ -40,7 +40,12 @@ public partial class App : Application
             builder.Services.AddSingleton<IMediaService>(sp => sp.GetRequiredService<MediaService>());
             builder.Services.AddHostedService(sp => sp.GetRequiredService<MediaService>());
 
+            builder.Services.AddSingleton<VolumeService>();
+            builder.Services.AddSingleton<IVolumeService>(sp => sp.GetRequiredService<VolumeService>());
+            builder.Services.AddHostedService(sp => sp.GetRequiredService<VolumeService>());
+
             builder.Services.AddSingleton<MediaViewModel>();
+            builder.Services.AddSingleton<VolumeViewModel>();
             builder.Services.AddSingleton<IslandViewModel>();
             builder.Services.AddSingleton<IslandWindow>();
 
