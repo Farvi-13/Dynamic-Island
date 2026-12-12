@@ -17,7 +17,7 @@
         </Grid.RowDefinitions>
 
         <Slider Grid.Row="0"
-                Style="{StaticResource VolumeSlider}"
+                Style="{StaticResource VerticalSlider}"
                 HorizontalAlignment="Center"
                 Value="{Binding Level, Mode=TwoWay}" />
 

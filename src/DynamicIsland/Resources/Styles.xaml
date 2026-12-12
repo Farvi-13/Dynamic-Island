@@ -47,7 +47,7 @@
     </Style>
 
     <!-- Slider rail segment: a thin rounded bar inside a wider transparent hit area. -->
-    <Style x:Key="VolumeSliderRail" TargetType="RepeatButton">
+    <Style x:Key="VerticalSliderRail" TargetType="RepeatButton">
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
@@ -62,8 +62,8 @@
         </Setter>
     </Style>
 
-    <!-- Vertical volume slider (0 at the bottom). Never takes keyboard focus. -->
-    <Style x:Key="VolumeSlider" TargetType="Slider">
+    <!-- Vertical slider for volume and brightness (0 at the bottom). Never takes keyboard focus. -->
+    <Style x:Key="VerticalSlider" TargetType="Slider">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -79,12 +79,12 @@
                     <!-- Track binds Minimum/Maximum/Value/Orientation to the templated Slider by itself. -->
                     <Track x:Name="PART_Track">
                         <Track.DecreaseRepeatButton>
-                            <RepeatButton Style="{StaticResource VolumeSliderRail}"
+                            <RepeatButton Style="{StaticResource VerticalSliderRail}"
                                           Background="{StaticResource Island.Foreground}"
                                           Command="Slider.DecreaseLarge" />
                         </Track.DecreaseRepeatButton>
                         <Track.IncreaseRepeatButton>
-                            <RepeatButton Style="{StaticResource VolumeSliderRail}"
+                            <RepeatButton Style="{StaticResource VerticalSliderRail}"
                                           Background="{StaticResource Island.SliderRail}"
                                           Command="Slider.IncreaseLarge" />
                         </Track.IncreaseRepeatButton>

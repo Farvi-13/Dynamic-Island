@@ -44,8 +44,13 @@ public partial class App : Application
             builder.Services.AddSingleton<IVolumeService>(sp => sp.GetRequiredService<VolumeService>());
             builder.Services.AddHostedService(sp => sp.GetRequiredService<VolumeService>());
 
+            builder.Services.AddSingleton<BrightnessService>();
+            builder.Services.AddSingleton<IBrightnessService>(sp => sp.GetRequiredService<BrightnessService>());
+            builder.Services.AddHostedService(sp => sp.GetRequiredService<BrightnessService>());
+
             builder.Services.AddSingleton<MediaViewModel>();
             builder.Services.AddSingleton<VolumeViewModel>();
+            builder.Services.AddSingleton<BrightnessViewModel>();
             builder.Services.AddSingleton<IslandViewModel>();
             builder.Services.AddSingleton<IslandWindow>();
 

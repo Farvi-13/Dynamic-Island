@@ -6,6 +6,7 @@
         xmlns:vm="clr-namespace:DynamicIsland.ViewModels"
         xmlns:media="clr-namespace:DynamicIsland.Views.Media"
         xmlns:volume="clr-namespace:DynamicIsland.Views.Volume"
+        xmlns:brightness="clr-namespace:DynamicIsland.Views.Brightness"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:IslandViewModel}"
         Title="Dynamic Island"
@@ -104,6 +105,7 @@
                 </Grid.Style>
                 <StackPanel Orientation="Horizontal">
                     <media:ExpandedMediaView DataContext="{Binding Media}" />
+                    <brightness:BrightnessView DataContext="{Binding Brightness}" />
                     <volume:VolumeView DataContext="{Binding Volume}" />
                 </StackPanel>
             </Grid>

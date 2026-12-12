@@ -17,7 +17,7 @@ dotnet run --project src/DynamicIsland         # run
 
 - The app has no taskbar button and starts hidden (the pill appears only when the cursor hits the top edge above it). Exit via right-click on the pill → «Вийти», or `Stop-Process`.
 - A running instance locks the output binaries: stop it before rebuilding.
-- There is no test project yet. The view models are designed for unit tests (`IAppLifetime`, `IUiDispatcher`, `ICursorEdgeService`, `IMediaService`, `IVolumeService` are interfaces; time goes through `TimeProvider`, intended for `FakeTimeProvider`).
+- There is no test project yet. The view models are designed for unit tests (`IAppLifetime`, `IUiDispatcher`, `ICursorEdgeService`, `IMediaService`, `IVolumeService`, `IBrightnessService` are interfaces; time, including the brightness throttle and echo window, goes through `TimeProvider`, intended for `FakeTimeProvider`).
 
 ## Architecture
 
@@ -45,7 +45,7 @@ Delays use `TimeProvider.CreateTimer`, and the callbacks hop to the UI thread vi
 - **Event threading:** `MediaChanged` fires on WinRT background threads while the lock is held. Handlers must only queue work.
 - **Thumbnail contract:** the same `byte[]` reference means the same picture. The service reuses the previous array when the bytes are identical, so `MediaViewModel` skips re-decoding by reference.
 - **UI side:** `MediaViewModel` (exposed as `IslandViewModel.Media`) applies updates on the UI thread and builds a frozen `BitmapImage` (`DecodePixelWidth=160`).
-- **Content layers:** `CollapsedMediaView` / `ExpandedMediaView` are cross-faded on `IsExpanded`. `IsHitTestVisible` is toggled with the state, because `Opacity=0` still hit-tests in WPF. The expanded view has a fixed size (`ExpandedMediaWidth`×`ExpandedHeight`, 372×180) so text doesn't re-wrap while the pill animates.
+- **Content layers:** `CollapsedMediaView` / `ExpandedMediaView` are cross-faded on `IsExpanded`. `IsHitTestVisible` is toggled with the state, because `Opacity=0` still hit-tests in WPF. The expanded view has a fixed size (`ExpandedMediaWidth`×`ExpandedHeight`, 372×180, inside a 468-wide pill) so text doesn't re-wrap while the pill animates.
 
 **Volume (`VolumeService` → `VolumeViewModel`)**:
 - `VolumeService` uses Core Audio via the `NAudio.Wasapi` package for the default render device (`Role.Multimedia`). It has no WPF dependency and publishes `VolumeInfo?` (`null` = no output device, and the column is hidden). It follows the same single-`Lock _gate` rule as `MediaService`.
@@ -54,6 +54,15 @@ Delays use `TimeProvider.CreateTimer`, and the callbacks hop to the UI thread vi
 - **Default device switch:** `IMMNotificationClient.OnDefaultDeviceChanged` only queues `AttachDefaultDevice` on the pool, because Core Audio forbids calling the enumerator inside the callback. Attaches are versioned by `_deviceVersion`, and notifications from a replaced device carry an old version and are dropped.
 - **Own changes are not echoed:** `AudioEndpointVolume.NotificationGuid = EventContext`, and notifications with that context are ignored. `SetLevel` / `SetMuted` update `Current` silently, and `VolumeViewModel` updates its own state optimistically.
 - **UI side:** in the VM, `_applying` stops service-originated updates from being sent back to the service. Moving the slider unmutes, as in the Windows flyout.
-- **Layout:** `VolumeView` sits in the expanded layer next to `ExpandedMediaView`. Its width is `IslandMetrics.VolumeColumnWidth`, and `ExpandedMediaWidth` is what remains for media. Volume changes never show or expand the island.
+- **Layout:** the expanded layer is a horizontal `StackPanel`: `ExpandedMediaView`, `BrightnessView`, `VolumeView`. The column widths are `IslandMetrics.BrightnessColumnWidth` / `VolumeColumnWidth`, and `ExpandedMediaWidth` is what remains of `ExpandedWidth` for media. Both columns share the `VerticalSlider` style (`Resources/Styles.xaml`, range 0..1). Volume changes never show or expand the island.
+
+**Brightness (`BrightnessService` → `BrightnessViewModel`)**:
+- `BrightnessService` uses WMI (`System.Management`, namespace `root\WMI`) for the **built-in display only**: the first `WmiMonitorBrightness` instance with `Active=TRUE`. External monitors (DDC/CI) are not supported yet. It has no WPF dependency and publishes `BrightnessInfo?` (`Level` 0..100; `null` = no controllable built-in display or WMI is unavailable, and the column is collapsed; desktops report "not supported", which is logged at Information). Same single-`Lock _gate` rule as the other services.
+- **Threading:** WMI is never called on the UI thread or under `_gate`. Writes go through `WmiMonitorBrightnessMethods.WmiSetBrightness`, using the methods object's path captured at detection (so instance names are never escaped).
+- **Detection:** `DetectDisplay` runs at start and on `SystemEvents.DisplaySettingsChanged` (lid closed or opened, monitors connected), and also when a write fails with `ManagementException`. It is versioned by `_displayVersion`, like the device attach in `VolumeService`.
+- **Throttle:** `SetLevel` updates `Current` silently and stores `_pending`. A single send loop writes the latest pending value at most once per 100 ms and exits only when nothing is pending, so the final value is always applied.
+- **Own changes are not echoed:** `WmiMonitorBrightnessEvent` carries no context. Events are therefore ignored while the send loop runs and for `EchoWindow` (500 ms) after the last write. After the series, the actual value is read back once and published if it differs (drivers may round to discrete levels). A newer request bumps `_sendGeneration` and cancels the read-back.
+- **Stop:** the `ManagementEventWatcher` is swapped out under the lock, then unsubscribed, `Stop()`ped and `Dispose()`d outside it (a running callback may be blocked on `_gate`). `SystemEvents` is unsubscribed too.
+- **UI side:** `BrightnessViewModel` uses the same `_applying` approach as `VolumeViewModel`. It sends only whole-percent changes. Brightness changes never show or expand the island.
 
 **Threading rule**: events from background threads reach view models only through `IUiDispatcher.Post` (`WpfUiDispatcher` → `Dispatcher.BeginInvoke`).
