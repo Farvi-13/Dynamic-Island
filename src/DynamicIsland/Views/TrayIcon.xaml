@@ -1,0 +1,23 @@
+<tb:TaskbarIcon x:Class="DynamicIsland.Views.TrayIcon"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:tb="clr-namespace:H.NotifyIcon;assembly=H.NotifyIcon.Wpf"
+                xmlns:vm="clr-namespace:DynamicIsland.ViewModels"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=vm:AppMenuViewModel}"
+                IconSource="pack://application:,,,/Resources/AppIcon.ico"
+                ToolTipText="Dynamic Island">
+    <!-- Same items as the pill's menu. Unlike it, this menu does not keep the island expanded. -->
+    <tb:TaskbarIcon.ContextMenu>
+        <ContextMenu Opened="ContextMenu_Opened">
+            <MenuItem Header="Запускати з Windows"
+                      IsCheckable="False"
+                      IsChecked="{Binding IsAutostartEnabled, Mode=OneWay}"
+                      Command="{Binding ToggleAutostartCommand}" />
+            <Separator />
+            <MenuItem Header="Вийти" Command="{Binding ExitCommand}" />
+        </ContextMenu>
+    </tb:TaskbarIcon.ContextMenu>
+</tb:TaskbarIcon>

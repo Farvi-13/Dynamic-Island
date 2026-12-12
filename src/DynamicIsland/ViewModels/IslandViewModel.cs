@@ -7,7 +7,6 @@ namespace DynamicIsland.ViewModels;
 
 public sealed partial class IslandViewModel : ObservableObject
 {
-    private readonly IAppLifetime _lifetime;
     private readonly ICursorEdgeService _cursorEdge;
     private readonly TimeProvider _timeProvider;
     private readonly IUiDispatcher _ui;
@@ -26,7 +25,7 @@ public sealed partial class IslandViewModel : ObservableObject
     private int _wheelAccumulator;
 
     public IslandViewModel(
-        IAppLifetime lifetime,
+        AppMenuViewModel menu,
         ICursorEdgeService cursorEdge,
         TimeProvider timeProvider,
         IUiDispatcher ui,
@@ -36,12 +35,12 @@ public sealed partial class IslandViewModel : ObservableObject
         BrightnessViewModel brightness,
         SystemStatsViewModel systemStats)
     {
+        Menu = menu;
         Media = media;
         SystemStats = systemStats;
         // Volume and brightness changes never show or expand the island by themselves.
         Volume = volume;
         Brightness = brightness;
-        _lifetime = lifetime;
         _cursorEdge = cursorEdge;
         _timeProvider = timeProvider;
         _ui = ui;
@@ -50,6 +49,9 @@ public sealed partial class IslandViewModel : ObservableObject
         // The view model is an app-lifetime singleton, so it never unsubscribes.
         _cursorEdge.TriggerZoneChanged += OnTriggerZoneChanged;
     }
+
+    /// <summary>App menu (autostart, exit), shared with the tray icon.</summary>
+    public AppMenuViewModel Menu { get; }
 
     public MediaViewModel Media { get; }
 
@@ -86,9 +88,6 @@ public sealed partial class IslandViewModel : ObservableObject
     /// </summary>
     [ObservableProperty]
     public partial bool IsShown { get; private set; }
-
-    [RelayCommand]
-    private void Exit() => _lifetime.Shutdown();
 
     [RelayCommand]
     private void ShowPage(ExpandedPage page) => CurrentPage = page;

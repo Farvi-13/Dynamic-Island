@@ -115,7 +115,13 @@
 
         <Border.ContextMenu>
             <ContextMenu Opened="ContextMenu_Opened" Closed="ContextMenu_Closed">
-                <MenuItem Header="Вийти" Command="{Binding ExitCommand}" />
+                <!-- Same items as the tray icon's menu (Views/TrayIcon.xaml). -->
+                <MenuItem Header="Запускати з Windows"
+                          IsCheckable="False"
+                          IsChecked="{Binding Menu.IsAutostartEnabled, Mode=OneWay}"
+                          Command="{Binding Menu.ToggleAutostartCommand}" />
+                <Separator />
+                <MenuItem Header="Вийти" Command="{Binding Menu.ExitCommand}" />
             </ContextMenu>
         </Border.ContextMenu>
 

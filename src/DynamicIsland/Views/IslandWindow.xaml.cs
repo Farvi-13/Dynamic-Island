@@ -78,7 +78,11 @@ public partial class IslandWindow : Window
 
     private void Pill_MouseLeave(object sender, MouseEventArgs e) => _viewModel.IsHovered = false;
 
-    private void ContextMenu_Opened(object sender, RoutedEventArgs e) => _viewModel.IsMenuOpen = true;
+    private void ContextMenu_Opened(object sender, RoutedEventArgs e)
+    {
+        _viewModel.Menu.RefreshAutostart(); // the registry may have changed (e.g. Task Manager)
+        _viewModel.IsMenuOpen = true;
+    }
 
     private void ContextMenu_Closed(object sender, RoutedEventArgs e)
     {
