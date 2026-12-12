@@ -20,6 +20,11 @@ public sealed partial class IslandViewModel : ObservableObject
     private int _showGeneration;
     private int _hideGeneration;
 
+    /// <summary>One wheel notch (WPF's Mouse.MouseWheelDeltaForOneLine; kept here to stay WPF-free).</summary>
+    private const int WheelNotch = 120;
+
+    private int _wheelAccumulator;
+
     public IslandViewModel(
         IAppLifetime lifetime,
         ICursorEdgeService cursorEdge,
@@ -28,9 +33,11 @@ public sealed partial class IslandViewModel : ObservableObject
         IOptions<IslandOptions> options,
         MediaViewModel media,
         VolumeViewModel volume,
-        BrightnessViewModel brightness)
+        BrightnessViewModel brightness,
+        SystemStatsViewModel systemStats)
     {
         Media = media;
+        SystemStats = systemStats;
         // Volume and brightness changes never show or expand the island by themselves.
         Volume = volume;
         Brightness = brightness;
@@ -49,6 +56,15 @@ public sealed partial class IslandViewModel : ObservableObject
     public VolumeViewModel Volume { get; }
 
     public BrightnessViewModel Brightness { get; }
+
+    public SystemStatsViewModel SystemStats { get; }
+
+    /// <summary>
+    /// Page shown in the left part of the expanded island. Kept for the whole session
+    /// (this view model is a singleton), so re-expanding opens the last page.
+    /// </summary>
+    [ObservableProperty]
+    public partial ExpandedPage CurrentPage { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsExpanded))]
@@ -74,6 +90,33 @@ public sealed partial class IslandViewModel : ObservableObject
     [RelayCommand]
     private void Exit() => _lifetime.Shutdown();
 
+    [RelayCommand]
+    private void ShowPage(ExpandedPage page) => CurrentPage = page;
+
+    /// <summary>
+    /// Mouse wheel over the pages. Deltas are accumulated up to one notch, because touchpads send many
+    /// small events. Up (positive) goes to the previous page, down to the next one; no wrap-around.
+    /// </summary>
+    public void ScrollPages(int wheelDelta)
+    {
+        if (wheelDelta == 0)
+            return;
+
+        if (Math.Sign(wheelDelta) != Math.Sign(_wheelAccumulator))
+            _wheelAccumulator = 0; // direction changed: start over
+
+        _wheelAccumulator += wheelDelta;
+        if (Math.Abs(_wheelAccumulator) < WheelNotch)
+            return;
+
+        _wheelAccumulator = 0;
+        var target = (ExpandedPage)((int)CurrentPage + (wheelDelta > 0 ? -1 : 1));
+        if (Enum.IsDefined(target))
+            CurrentPage = target;
+    }
+
+    partial void OnCurrentPageChanged(ExpandedPage value) => UpdateStatsPolling();
+
     partial void OnIsHoveredChanged(bool value) => OnExpandReasonChanged(value);
 
     partial void OnIsMenuOpenChanged(bool value) => OnExpandReasonChanged(value);
@@ -89,7 +132,13 @@ public sealed partial class IslandViewModel : ObservableObject
         {
             EvaluateHide();
         }
+
+        UpdateStatsPolling();
     }
+
+    /// <summary>System stats are polled only while the "System" page is actually visible.</summary>
+    private void UpdateStatsPolling() =>
+        SystemStats.IsActive = IsExpanded && CurrentPage == ExpandedPage.System;
 
     private void OnTriggerZoneChanged(object? sender, EventArgs e)
     {

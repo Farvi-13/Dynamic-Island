@@ -7,6 +7,7 @@
         xmlns:media="clr-namespace:DynamicIsland.Views.Media"
         xmlns:volume="clr-namespace:DynamicIsland.Views.Volume"
         xmlns:brightness="clr-namespace:DynamicIsland.Views.Brightness"
+        xmlns:pages="clr-namespace:DynamicIsland.Views.Pages"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:IslandViewModel}"
         Title="Dynamic Island"
@@ -104,7 +105,8 @@
                     </Style>
                 </Grid.Style>
                 <StackPanel Orientation="Horizontal">
-                    <media:ExpandedMediaView DataContext="{Binding Media}" />
+                    <!-- Inherits the island's DataContext: it switches between pages itself. -->
+                    <pages:ExpandedPagesView />
                     <brightness:BrightnessView DataContext="{Binding Brightness}" />
                     <volume:VolumeView DataContext="{Binding Volume}" />
                 </StackPanel>

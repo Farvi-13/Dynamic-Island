@@ -37,6 +37,9 @@
             <Duration x:Key="Island.ContentFadeDuration">0:0:0.15</Duration>
             <sys:TimeSpan x:Key="Island.ExpandedContentDelay">0:0:0.15</sys:TimeSpan>
             <sys:TimeSpan x:Key="Island.CollapsedContentDelay">0:0:0.3</sys:TimeSpan>
+
+            <!-- Expanded pages ("Music" / "System") slide and cross-fade. -->
+            <Duration x:Key="Island.PageSwitchDuration">0:0:0.2</Duration>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

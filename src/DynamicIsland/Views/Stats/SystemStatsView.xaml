@@ -1,0 +1,70 @@
+<UserControl x:Class="DynamicIsland.Views.Stats.SystemStatsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:DynamicIsland.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:SystemStatsViewModel}"
+             Width="{StaticResource Island.ExpandedMediaWidth}"
+             Height="{StaticResource Island.ExpandedHeight}">
+    <!-- Same outer margins as the media page (left side leaves room for the page dots). -->
+    <Grid Margin="26,18,8,14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- CPU -->
+        <StackPanel Grid.Row="0" Grid.Column="0">
+            <TextBlock Style="{StaticResource StatsCaption}" Text="Процесор" />
+            <TextBlock Style="{StaticResource StatsValue}" Text="{Binding CpuText}" />
+            <ProgressBar Style="{StaticResource UsageBar}" Margin="0,6,0,0" Value="{Binding CpuFraction, Mode=OneWay}" />
+        </StackPanel>
+
+        <!-- Memory -->
+        <StackPanel Grid.Row="0" Grid.Column="2">
+            <TextBlock Style="{StaticResource StatsCaption}" Text="Пам'ять" />
+            <TextBlock Style="{StaticResource StatsValue}" Text="{Binding MemoryText}" />
+            <ProgressBar Style="{StaticResource UsageBar}" Margin="0,6,0,0" Value="{Binding MemoryFraction, Mode=OneWay}" />
+        </StackPanel>
+
+        <!-- Network -->
+        <StackPanel Grid.Row="2" Grid.Column="0">
+            <TextBlock Style="{StaticResource StatsCaption}" Text="Мережа" />
+            <TextBlock Foreground="{StaticResource Island.Foreground}" FontSize="13" TextTrimming="CharacterEllipsis">
+                <Run Text="↓" Foreground="{StaticResource Island.SecondaryForeground}" />
+                <Run Text="{Binding DownloadText, Mode=OneWay}" />
+            </TextBlock>
+            <TextBlock Foreground="{StaticResource Island.Foreground}" FontSize="13" TextTrimming="CharacterEllipsis">
+                <Run Text="↑" Foreground="{StaticResource Island.SecondaryForeground}" />
+                <Run Text="{Binding UploadText, Mode=OneWay}" />
+            </TextBlock>
+        </StackPanel>
+
+        <!-- Fixed drives: rows that do not fit are clipped. -->
+        <DockPanel Grid.Row="2" Grid.Column="2" ClipToBounds="True">
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource StatsCaption}" Text="Диски" />
+            <ItemsControl ItemsSource="{Binding Drives}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:DriveItem">
+                        <StackPanel Margin="0,0,0,4">
+                            <TextBlock FontSize="11" Foreground="{StaticResource Island.Foreground}" TextTrimming="CharacterEllipsis">
+                                <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
+                                <Run Text="{Binding FreeText, Mode=OneWay}" Foreground="{StaticResource Island.SecondaryForeground}" />
+                            </TextBlock>
+                            <ProgressBar Style="{StaticResource UsageBar}" Height="3" Margin="0,2,0,0"
+                                         Value="{Binding UsedFraction, Mode=OneWay}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DockPanel>
+    </Grid>
+</UserControl>

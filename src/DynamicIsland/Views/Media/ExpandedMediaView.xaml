@@ -14,7 +14,8 @@
     <!-- Empty state (no media): nothing is shown, the pill stays plain black. -->
     <Grid>
         <!-- Now playing -->
-        <Grid Margin="20,18,8,14"
+        <!-- Left margin leaves room for the page dots. -->
+        <Grid Margin="26,18,8,14"
               Visibility="{Binding HasMedia, Converter={StaticResource BoolToVisibility}}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" />
